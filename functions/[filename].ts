@@ -19,7 +19,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     try {
         response = await s3.send(command);
     } catch (e) {
-        return new Response("S3 Not found :"+ e + JSON.stringify(command) + { status: 404 });
+        return new Response("S3 Not found", { status: 404 });
     }
     const headers = new Headers();
     for (const [key, value] of Object.entries(response.Metadata)) {
@@ -41,7 +41,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     headers.set('etag', response.ETag);
 
     const visibility = headers.get("x-store-visibility");
-    if (visibility && visibility !== "public" && !auth(env, context.request)) {
+    if (visibility && visibility !== "public" && !await auth(env, context.request)) {
         return new Response("Not public page - "+visibility, { status: 404 });
     }
     return new Response(
@@ -54,7 +54,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
 export const onRequestPut: PagesFunction<Env> = async (context) => {
     const { params, env, request } = context;
-    if (!auth(env, request)) {
+    if (!await auth(env, request)) {
         return new Response("Unauthorized", { status: 401 });
     }
     const { filename } = params;
@@ -80,7 +80,7 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
 
 export const onRequestPatch: PagesFunction<Env> = async (context) => {
     const { params, env, request } = context;
-    if (!auth(env, request)) {
+    if (!await auth(env, request)) {
         return new Response("Unauthorized", { status: 401 });
     }
     const { filename } = params;
@@ -106,7 +106,7 @@ export const onRequestPatch: PagesFunction<Env> = async (context) => {
 
 export const onRequestDelete: PagesFunction<Env> = async (context) => {
     const { params, env, request } = context;
-    if (!auth(env, request)) {
+    if (!await auth(env, request)) {
         return new Response("Unauthorized", { status: 401 });
     }
     const { filename } = params;

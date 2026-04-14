@@ -61,11 +61,14 @@ const isEqual = (a: string, b: string) => {
     return crypto.subtle.timingSafeEqual(encodedA, encodedB);
 }
 
-const auth = (env: Env, request: Request) => {
+const auth = async (env: Env, request: Request) => {
     const { PASSWORD } = env;
+    if (!PASSWORD) {
+        return false;
+    }
     // cookie PASSWORD
     const cookie = parse(request.headers.get('Cookie') ?? '');
-    if (isEqual(cookie['PASSWORD'] ?? "", PASSWORD ?? "")) {
+    if (isEqual(cookie['PASSWORD'] ?? "", PASSWORD)) {
         return true;
     }
     // query HMAC
@@ -74,7 +77,7 @@ const auth = (env: Env, request: Request) => {
     const path_without_sign = path.replace(/&sign=[^&]+/, '');
     const sign = url.searchParams.get('sign');
     if (sign === null) return false;
-    if (!hmacVerify(path_without_sign, PASSWORD, sign)) {
+    if (!await hmacVerify(path_without_sign, PASSWORD, sign)) {
         return false;
     }
     const expire = url.searchParams.get('expire');
