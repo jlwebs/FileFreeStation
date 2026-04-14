@@ -11,7 +11,7 @@ const errorHandling: PagesFunction<Env> = async (context) => {
 
 const authentication: PagesFunction<Env> = async (context) => {
   const { env, request } = context;
-  if (!auth(env, request)) {
+  if (!await auth(env, request)) {
     return new Response("Unauthorized", { status: 401 });
   }
   return await context.next();

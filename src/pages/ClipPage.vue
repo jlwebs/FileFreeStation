@@ -1,5 +1,3 @@
-import { nextTick } from 'vue';
-
 <script setup lang="ts">
 import { nextTick, onMounted, onBeforeUnmount, ref, watch, watchEffect } from "vue";
 import { minimalSetup } from "codemirror"
